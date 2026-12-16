@@ -118,7 +118,7 @@ export default function SubscriptionPlansPage() {
                 columns={columns}
                 data={data?.data || []}
                 isLoading={isLoading}
-                meta={data}
+                meta={data || { current_page: 1, last_page: 1, total: 0, links: [], from: 0, to: 0 }}
                 pagePaginate={pagePaginate}
                 setPagePaginate={setPagePaginate}
                 setSearch={setSearch}
