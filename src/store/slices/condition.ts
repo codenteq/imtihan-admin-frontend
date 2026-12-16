@@ -13,7 +13,7 @@ interface IConditionState {
 
 const initialState: IConditionState = {
     isLoading: false,
-    conditions: [] || null,
+    conditions: [],
     condition: null,
     meta: {
         current_page: 1,

@@ -13,7 +13,7 @@ interface ICategoryState {
 
 const initialState: ICategoryState = {
     isLoading: false,
-    categories: [] || null,
+    categories: [],
     category: null,
     meta: {
         current_page: 1,

@@ -13,7 +13,7 @@ interface ILanguageState {
 
 const initialState: ILanguageState = {
     isLoading: false,
-    languages: [] || null,
+    languages: [],
     language: null,
     meta: {
         current_page: 1,

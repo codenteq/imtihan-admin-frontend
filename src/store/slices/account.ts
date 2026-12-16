@@ -11,7 +11,7 @@ interface IAccountState {
 
 const initialState: IAccountState = {
     isLoading: false,
-    users: [] || null,
+    users: [],
     user: null,
 };
 
