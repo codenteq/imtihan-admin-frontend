@@ -4,9 +4,9 @@ RUN apk add --no-cache libc6-compat
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json* ./
 
-RUN npm ci
+RUN if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
 
 # Rebuild the source code only when needed
 FROM node:20-alpine AS builder
@@ -34,6 +34,7 @@ COPY --from=builder /app/entrypoint.sh ./entrypoint.sh
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nextjs -u 1001
 RUN chown -R nextjs:nodejs /app/.next
+RUN chmod +x /app/entrypoint.sh
 
 USER nextjs
 
