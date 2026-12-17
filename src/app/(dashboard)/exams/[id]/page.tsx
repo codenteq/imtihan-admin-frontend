@@ -10,6 +10,8 @@ import { useForm } from 'react-hook-form';
 import { IExamTypeForm } from '@/types/IExamType';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { getExamType, updateExamType } from '@/store/slices/exam-type';
+import { getLanguages } from '@/store/slices/language';
+import { getTreeCategories } from '@/store/slices/category';
 import toast from 'react-hot-toast';
 import * as yup from 'yup';
 import { useParams } from 'next/navigation';
@@ -36,14 +38,15 @@ export default function ExamEditPage() {
     const {
         handleSubmit,
         register,
-        formState: { errors, isDirty },
+        formState: { errors },
         setValue,
+        reset,
     } = useForm<IExamTypeForm>({
         resolver: yupResolver(ExamTypeUpdateSchema),
         defaultValues: {
-            name: examType?.name,
-            language_id: examType?.language?.id,
-            question_categories: examType?.question_categories,
+            name: '',
+            language_id: 0,
+            question_categories: [],
         },
     });
 
@@ -55,22 +58,35 @@ export default function ExamEditPage() {
             })
             .catch(err => {
                 toast.error(err?.response?.data?.message);
+            })
+            .finally(() => {
+                setIsLoading(false);
             });
     };
 
     useEffect(() => {
         setValue('question_categories', selectedCategories);
-        examType && setValue('language_id', examType?.language?.id);
-    }, [selectedCategories]);
+    }, [selectedCategories, setValue]);
 
     useEffect(() => {
         dispatch(getExamType(examId));
-    }, [id]);
+        dispatch(getLanguages());
+        dispatch(getTreeCategories());
+    }, [dispatch, examId, id]);
 
     useEffect(() => {
-        examType?.question_categories &&
-            setSelectedCategories(examType?.question_categories);
-    }, [examType]);
+        if (examType) {
+            const cats = Array.isArray(examType.question_categories)
+                ? examType.question_categories
+                : [];
+            setSelectedCategories(cats);
+            reset({
+                name: examType.name || '',
+                language_id: examType.language?.id || 0,
+                question_categories: cats,
+            });
+        }
+    }, [examType, reset]);
 
     useEffect(() => {
         dispatch(setTitle('Düzenle'));
@@ -83,7 +99,6 @@ export default function ExamEditPage() {
                         <Button
                             isLoading={isLoading}
                             type={'submit'}
-                            disabled={!isDirty}
                             label={'Kaydet'}
                         />
                     </div>
